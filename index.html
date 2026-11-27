@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Native control room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for creative and account teams: calm, dense, exact
+   IDEA an agency traffic board: job bags moving left to right, each client's brand kit on file
+   PICTURE the live job board, five status columns, tier drawn as ink weight (hollow, hatched, solid)
+   COLOUR white or near-black ground, ink, grey panels, one alarm red for overdue and person-led
+   TYPE Poppins 600 display + Aptos text, Poppins fallback
+   LAYOUT title left, live figures and tier mix right; tabs; board full width. Phone: title, figures, board scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0d);--ink:light-dark(#0b0b0b,#f3f3f1);--mute:light-dark(#5b5b5b,#a5a5a1);--pan:light-dark(#f2f2f0,#17171a);--rule:light-dark(#d4d4d0,#303035);--red:light-dark(#d01c12,#ff5246)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Aptos,"Poppins",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Poppins",Aptos,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+h2{font-size:24px}
+h3{font-size:16px;letter-spacing:0}
+p{margin:0}
+[hidden]{display:none!important}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.small{font-size:13px}
+.mute{color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+code{font-size:14px;overflow-wrap:anywhere}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end;padding-bottom:20px;border-bottom:2px solid var(--ink)}
+.top .sub{margin-top:10px;color:var(--mute);max-width:40ch}
+.who{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+.who button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.who button:focus-visible{outline:2px solid var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--rule)}
+.fig1{padding:2px 14px;border-right:1px solid var(--rule)}
+.fig1 b{display:block;font:600 clamp(30px,3.6vw,42px)/1 "Poppins",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.fig1 span{font-size:13px;color:var(--mute)}
+.fig1.red b{color:var(--red)}
+.mixbar{display:flex;height:14px;border:1.5px solid var(--ink);margin-top:16px}
+.mixbar i{display:block;height:100%}
+.mixbar i+i{border-left:1.5px solid var(--ink)}
+.mixkey{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:13px}
+.mixkey .ai{margin-left:auto;font-weight:600}
+.t0{background:var(--bg)}
+.t1{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)}
+.t2{background:var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:6px;flex:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:16px}
+.tabs{display:flex;gap:4px}
+.tabs a{color:var(--ink);text-decoration:none;font:500 16px "Poppins",system-ui,sans-serif;padding:10px 14px;border-bottom:3px solid transparent;min-height:44px}
+.tabs a[aria-current=page]{border-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+button,.up{font:500 15px "Poppins",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.solid{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink)}
+.ghost,.up{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.danger{color:var(--red);border-color:var(--red)}
+button:hover{opacity:.85}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.loop{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;padding:0;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.loop li{padding-right:30px;position:relative}
+.loop li b{color:var(--ink);font-weight:600}
+.loop li:not(:last-child)::after{content:"\2192";position:absolute;right:9px}
+.note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:9;border-radius:2px}
+.note.bad{background:var(--red);color:#fff}
+.banner{border:1.5px solid var(--ink);padding:14px 16px;margin-bottom:16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.tools select,.tools input{width:auto;min-width:11em}
+.boardwrap{overflow-x:auto;scroll-snap-type:x mandatory;border-top:1px solid var(--ink)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(min(80vw,240px),1fr))}
+.col{padding:12px 12px 20px;border-right:1px solid var(--rule);scroll-snap-align:start;min-height:320px}
+.col:first-child{padding-left:0}
+.col:last-child{border-right:0;padding-right:0}
+.col header{display:flex;justify-content:space-between;align-items:baseline}
+.col .n{font:600 15px "Poppins",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cn{font-size:13px;color:var(--mute);margin:2px 0 12px;min-height:2.6em}
+.empty{font-size:13px;color:var(--mute);border:1px dashed var(--rule);padding:14px;text-align:center}
+.card{background:var(--pan);padding:12px;margin-bottom:10px;border:1.5px solid transparent;display:grid;gap:4px}
+.card.over{border-color:var(--red)}
+.ctop{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.no{font-variant-numeric:tabular-nums;color:var(--mute)}
+.tier{display:inline-flex;align-items:center}
+.ttl{all:unset;font:600 16px/1.3 "Poppins",system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+.ttl:hover{text-decoration:underline}
+.ttl:focus-visible{outline:2px solid var(--ink)}
+.meta{font-size:14px;color:var(--mute)}
+.due{white-space:nowrap;color:var(--ink)}
+.over .due,.flag{color:var(--red);font-weight:600}
+.flag{font-size:13px}
+.card select{margin-top:6px}
+.mini{min-height:36px;font-size:14px;padding:0 10px;justify-self:start;background:var(--ink);color:var(--bg);border:0;margin-top:4px}
+.start{border:2px solid var(--ink);padding:clamp(20px,3vw,32px);margin-bottom:20px;display:grid;gap:12px;max-width:760px}
+.cl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px}
+.clist{display:grid;align-content:start;border-top:1px solid var(--ink)}
+.clist button[data-c]{all:unset;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--rule);cursor:pointer;min-height:44px}
+.clist button[data-c][aria-current=true]{background:var(--ink);color:var(--bg)}
+.clist .add{margin-top:12px}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:flex-end;padding-bottom:12px}
+.dhead .acts{margin-left:0}
+.kit{margin-bottom:16px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.blk{border-top:1px solid var(--ink);padding:12px 0 20px;display:grid;gap:8px}
+.blk ul,.blk ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
+dt{color:var(--mute);font-size:14px}
+dd{margin:0}
+.claims li{font-weight:500}
+.files{list-style:none;padding:0!important}
+.files li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.files a{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.x{min-height:36px;font-size:13px;padding:0 10px;background:transparent;color:var(--mute);border:1px solid var(--rule)}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.up{position:relative;justify-self:start}
+.up:focus-within,.clist button[data-c]:focus-visible,.jl button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.learn{list-style:none;padding:0!important}
+.learn li{border-left:3px solid var(--ink);padding-left:10px}
+.jl{list-style:none;padding:0!important}
+.jl li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-bottom:1px solid var(--rule);padding:6px 0}
+.jl button{all:unset;cursor:pointer;font-weight:500}
+.jl button:hover{text-decoration:underline}
+.gate{min-height:100svh;display:grid;place-items:center;padding:24px max(4vw,16px)}
+.gate form{width:min(420px,100%);border:2px solid var(--ink);padding:clamp(20px,4vw,32px)}
+.gate .err{color:var(--red);font-size:14px;font-weight:500}
+dialog{width:min(720px,94vw);max-height:90vh;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:clamp(18px,3vw,28px);border-radius:2px}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+form{display:grid;gap:16px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.w2{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,select,textarea{font:16px/1.4 Aptos,"Poppins",system-ui,sans-serif;padding:9px 12px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;min-height:44px;width:100%}
+textarea{resize:vertical}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:14px;font-weight:500;padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:4px;border:1.5px solid var(--rule);padding:0 14px;min-height:44px;cursor:pointer;font-weight:500}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--pan)}
+.seg input,.checks input,.chk input{width:20px;min-height:20px;margin:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:8px}
+.checks label,.chk{display:flex;gap:10px;align-items:center;font-weight:400}
+.fa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fa .sp{flex:1}
+@media(max-width:1000px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.cl{grid-template-columns:minmax(0,1fr)}.clist{grid-template-columns:repeat(auto-fill,minmax(11em,1fr));border-top:0;gap:6px}.clist button[data-c]{border:1px solid var(--rule)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.fg{grid-template-columns:minmax(0,1fr)}.acts{margin-left:0}.tools select,.tools input{flex:1 1 100%}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <form id="signin" novalidate>
+    <h1>Native control room</h1>
+    <p class="mute" id="gateMsg">Sign in with the email and password your admin gave you.</p>
+    <label>Email<input id="em" name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pw" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="gateErr" role="alert" hidden></p>
+    <button class="solid" type="submit" id="goBtn">Sign in</button>
+    <p class="small mute">Forgot your password? Ask your admin to reset it in Supabase.</p>
+  </form>
+</div>
+<div class="gate" id="setup" hidden>
+  <div class="start">
+    <h1>Almost there</h1>
+    <p>This page needs your Supabase details. Open <code>config.js</code> in GitHub, paste your project URL and publishable key between the quotes, and commit. The page updates within a minute or two.</p>
+  </div>
+</div>
+<div id="app" hidden>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Native control room</h1>
+      <p class="sub">Jobs, brand kits and learnings for the creative and account teams.</p>
+      <p class="who"><span id="me"></span><button type="button" data-act="pwd">Change password</button><button type="button" data-act="out">Sign out</button></p>
+    </div>
+    <div>
+      <div class="figs" id="figs"></div>
+      <div id="mix"></div>
+    </div>
+  </div>
+  <div class="bar">
+    <nav class="tabs" aria-label="Views"><a href="#jobs">Jobs</a><a href="#clients">Clients</a></nav>
+    <div class="acts">
+      <button class="solid" data-act="paste">Paste agent brief</button>
+      <button class="ghost" data-act="newJob">New job</button>
+      <button class="ghost" data-act="addC">Add client</button>
+    </div>
+  </div>
+  <ol class="loop" aria-label="How the loop works">
+    <li><b>Brief</b> the agent in the client's ChatGPT or Claude project</li>
+    <li><b>Paste</b> its final brief here to open a job</li>
+    <li><b>Move</b> the job across as work happens</li>
+    <li><b>Log</b> what the client approved and changed</li>
+    <li><b>Re-export</b> the brand pack to both projects</li>
+  </ol>
+</header>
+<main>
+  <section id="vj" class="band" style="padding-top:0">
+    <p class="banner" id="down" hidden>The database can't be reached. If nobody has used the board for a week, the free Supabase plan pauses it. Your admin can restore it from the Supabase dashboard.</p>
+    <p class="mute" id="load">Loading the board…</p>
+    <div id="start"></div>
+    <div class="tools">
+      <label class="sr" for="fc">Client</label><select id="fc"><option value="">All clients</option></select>
+      <label class="sr" for="ft">Team</label><select id="ft"><option value="">Both teams</option><option>Creative</option><option>Accounts</option></select>
+      <label class="sr" for="fq">Search jobs</label><input id="fq" type="search" placeholder="Search jobs, owners, job numbers">
+    </div>
+    <div class="boardwrap"><div class="board" id="board"></div></div>
+  </section>
+  <section id="vc" class="band" style="padding-top:0" hidden><div id="cv"></div></section>
+</main>
+</div>
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<p class="note" id="note" role="status" hidden></p>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const isIso=v=>/^\d{4}-\d\d-\d\d$/.test(v||'');
+const toIso=t=>{t=String(t||'').trim();const m=t.match(/\d{4}-\d\d-\d\d/);if(m)return m[0];const d=new Date(t);return isNaN(d)?'':ymd(d)};
+const fmtD=iso=>isIso(iso)?new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const https=u=>/^https:\/\/\S+$/i.test(String(u||'').trim())?String(u).trim():'';
+const kb=n=>!n?'':n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''));
+const STAT=['Brief','In progress','Review','Approved','Delivered'];
+const NOTE={'Brief':'Agent brief in, work not started','In progress':'Being made','Review':'With the ECD or the client','Approved':'Signed off, finals due','Delivered':'Out the door. Log what you learned.'};
+const TIERS=['Light','Middle','Heavy'];
+const PB=['reels-cutdown','festive-carousel','format-resize','language-adaptation','whatsapp-promo','none'];
+const SENS=['None','Alcohol','Health','Finance','Politics','Religion'];
+const BUCKET='brand-files',MAXB=50*1048576;
+
+let sb=null,uid=null,email='',canW=true,live=false,chan=null,poll=null;
+let clients=[],tasks=[],view='jobs',selC=null,editing=null,editingC=null,learnId=null,learnFb=null,cSig='';
+const filt={c:'',team:'',q:''},urls={};
+const dlg=$('#dlg'),frm=$('#frm');
+
+const note=(m,bad)=>{const n=$('#note');n.textContent=m;n.className=bad?'note bad':'note';n.hidden=!m;clearTimeout(note.t);note.t=setTimeout(()=>{n.hidden=true},bad?7000:4000)};
+const errText=e=>{const m=String((e&&(e.message||e.error_description))||'');if(/fetch|network|Failed to/i.test(m))return 'The database cannot be reached. Check your connection, or ask your admin whether the Supabase project is paused.';if(/JWT|session|auth/i.test(m))return 'Your sign-in has expired. Sign in again.';if(/exceed|too large|size/i.test(m))return 'That file is too large. The limit is 50 MB.';return 'Could not save. '+(m?m.slice(0,140):'Try again.')};
+const qs={};
+const write=(p,fn)=>(qs[p]=(qs[p]||Promise.resolve()).then(fn).then(r=>{if(r&&r.error)throw r.error;return true}).catch(e=>{note(errText(e),true);return false}));
+const armed=(b,fn)=>{if(b.dataset.armed){fn();return}b.dataset.armed='1';const t=b.textContent;b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},4000)};
+
+/* Data layer: one JSON document per row, kept in step with live updates */
+const list=t=>t==='clients'?clients:tasks;
+const put=(t,id,data)=>{const a=list(t),i=a.findIndex(x=>x.id===id),row={...data,id};if(i<0)a.push(row);else a[i]=row;render()};
+const drop=(t,id)=>{const a=list(t),i=a.findIndex(x=>x.id===id);if(i>=0){a.splice(i,1);render()}};
+const setDoc=(t,id,data)=>write(t+'/'+id,async()=>{const r=await sb.from(t).upsert({id,data});if(!r.error)put(t,id,data);return r});
+const patchDoc=(t,id,patchFn)=>write(t+'/'+id,async()=>{const cur=list(t).find(x=>x.id===id)||{},patch=typeof patchFn==='function'?patchFn(cur):patchFn;const r=await sb.rpc('patch_doc',{p_table:t,p_id:id,p_patch:patch});if(!r.error){const {id:_,...rest}=cur;put(t,id,{...rest,...patch})}return r});
+const delDoc=(t,id)=>write(t+'/'+id,async()=>{const r=await sb.from(t).delete().eq('id',id);if(!r.error)drop(t,id);return r});
+
+async function loadAll(){
+  const [c,t]=await Promise.all([sb.from('clients').select('id,data'),sb.from('tasks').select('id,data')]);
+  if(c.error||t.error){$('#load').hidden=true;$('#down').hidden=false;return false}
+  clients=(c.data||[]).map(r=>({...(r.data||{}),id:r.id}));
+  tasks=(t.data||[]).map(r=>({...(r.data||{}),id:r.id}));
+  live=true;$('#load').hidden=true;$('#down').hidden=true;render();return true;
+}
+function listen(){
+  if(chan)sb.removeChannel(chan);
+  const on=t=>p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)drop(t,p.old.id)}else if(p.new&&p.new.id)put(t,p.new.id,p.new.data||{})};
+  chan=sb.channel('native-board').on('postgres_changes',{event:'*',schema:'public',table:'clients'},on('clients')).on('postgres_changes',{event:'*',schema:'public',table:'tasks'},on('tasks')).subscribe();
+  clearInterval(poll);poll=setInterval(()=>{if(document.visibilityState==='visible')loadAll()},60000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&uid)loadAll()});
+
+const cById=id=>clients.find(c=>c.id===id);
+const jobNo=t=>'N-'+String(t.id||'').slice(-5).toUpperCase();
+const isPerson=t=>t.tier==='Heavy'||((cById(t.clientId)||{}).sensitive||'None')!=='None';
+const isOver=t=>t.status!=='Delivered'&&isIso(t.deadline)&&t.deadline<today();
+const tierDot=x=>`<em class="dot t${Math.max(0,TIERS.indexOf(x))}"></em>`;
+
+function figures(){
+  const open=tasks.filter(t=>t.status!=='Delivered'),t0=today(),t7=addDays(t0,7);
+  const due=open.filter(t=>isIso(t.deadline)&&t.deadline>=t0&&t.deadline<=t7).length;
+  const over=open.filter(isOver).length,pers=open.filter(isPerson).length;
+  $('#figs').innerHTML=[['Open jobs',open.length,''],['Due in 7 days',due,''],['Overdue',over,over?'red':''],['Person-led',pers,'']].map(([l,v,c])=>`<div class="fig1 ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const mix=TIERS.map(x=>open.filter(t=>(t.tier||'Light')===x).length),tot=open.length;
+  $('#mix').innerHTML=tot?`<div class="mixbar" role="img" aria-label="Open jobs by tier">${mix.map((n,i)=>n?`<i class="t${i}" style="width:${n/tot*100}%"></i>`:'').join('')}</div><div class="mixkey">${TIERS.map((x,i)=>`<span>${tierDot(x)}${x} ${mix[i]}</span>`).join('')}<span class="ai">AI-first: ${Math.round((tot-pers)/tot*100)}% of open jobs</span></div>`:'<p class="small mute" style="margin-top:14px">The tier mix shows here once jobs are open.</p>';
+}
+
+function card(t){
+  const c=cById(t.clientId),st=t.status||'Brief',id=esc(t.id);
+  return `<article class="card${isOver(t)?' over':''}">
+<div class="ctop"><span class="no">${esc(jobNo(t))}</span><span class="tier">${tierDot(t.tier)}${esc(t.tier||'Light')}</span></div>
+<button class="ttl" data-open="${id}">${esc(t.title||'Untitled job')}</button>
+<p class="meta">${esc(c?c.name:'No client')}${t.playbook&&t.playbook!=='none'?', '+esc(t.playbook):''}</p>
+<p class="meta">${esc(t.owner||'Unassigned')}${t.team?', '+esc(t.team):''}${isIso(t.deadline)?` <span class="due">${isOver(t)?'Overdue':'Due'} ${esc(fmtD(t.deadline))}</span>`:''}</p>
+${isPerson(t)?'<p class="flag">Person leads</p>':''}
+${st==='Delivered'&&!t.learned?`<button class="mini" data-learn="${id}">Log learning</button>`:''}
+<label class="sr" for="st-${id}">Status of ${esc(t.title||'job')}</label><select id="st-${id}" data-st="${id}">${STAT.map(s=>`<option${s===st?' selected':''}>${s}</option>`).join('')}</select>
+</article>`;
+}
+
+function board(){
+  const q=filt.q.trim().toLowerCase();
+  const rows=tasks.filter(t=>(!filt.c||t.clientId===filt.c)&&(!filt.team||t.team===filt.team)&&(!q||[t.title,t.owner,(cById(t.clientId)||{}).name,jobNo(t)].join(' ').toLowerCase().includes(q)));
+  $('#board').innerHTML=STAT.map(s=>{
+    const col=rows.filter(t=>(t.status||'Brief')===s).sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999'));
+    return `<section class="col" aria-label="${s}"><header><h3>${s}</h3><span class="n">${col.length}</span></header><p class="cn">${NOTE[s]}</p>${col.map(card).join('')||'<p class="empty">Nothing here</p>'}</section>`;
+  }).join('');
+}
+
+function filters(){
+  const sig=clients.map(c=>c.id+':'+c.name).sort().join('|');
+  if(sig===cSig)return;cSig=sig;
+  const s=$('#fc'),v=s.value;
+  s.innerHTML='<option value="">All clients</option>'+[...clients].sort(byName).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  s.value=clients.some(c=>c.id===v)?v:'';filt.c=s.value;
+}
+
+const startHtml=()=>`<div class="start"><h2>Start with your pilot client</h2><p>Add the client, upload its brand files, and enter the approved claims word for word. Then export the brand pack and upload it to the client's ChatGPT and Claude projects.</p><div><button class="solid" data-act="addC">Add pilot client</button></div></div>`;
+const ul=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="mute">None recorded</p>';
+const link=(l,u)=>https(u)?`<p><a href="${esc(https(u))}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:500">${l}</a></p>`:`<p class="mute">${l}: no link yet</p>`;
+
+async function signFiles(c){
+  const need=(c.files||[]).map(f=>f.path).filter(p=>p&&!(urls[p]&&urls[p].exp>Date.now()));
+  if(!need.length||signFiles.busy)return;signFiles.busy=true;let got=false;
+  try{const r=await sb.storage.from(BUCKET).createSignedUrls(need,3600);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path){urls[x.path]={url:x.signedUrl,exp:Date.now()+3300000};got=true}})}catch(e){}
+  need.forEach(p=>{if(!urls[p]||urls[p].exp<=Date.now())urls[p]={url:'',exp:Date.now()+60000}});
+  signFiles.busy=false;if(got&&view==='clients')clientsView();
+}
+
+function detail(c){
+  const jobs=tasks.filter(t=>t.clientId===c.id).sort((a,b)=>String(b.updatedAt||0).localeCompare(String(a.updatedAt||0)));
+  const files=c.files||[],L=(c.learnings||[]).slice().reverse(),sens=c.sensitive&&c.sensitive!=='None';
+  if(files.some(f=>f.path&&!(urls[f.path]&&urls[f.path].exp>Date.now())))setTimeout(()=>signFiles(c),0);
+  const fileLink=f=>{const u=urls[f.path]&&urls[f.path].url;return u&&https(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(f.name)}</a>`:`<span>${esc(f.name)}</span>`};
+  return `<div class="dhead"><div><h2>${esc(c.name)}</h2><p class="mute">${esc(c.sells||'What they sell is not set yet')}</p></div>
+<div class="acts"><button class="ghost" data-act="editC">Edit brand kit</button><button class="solid" data-act="exp">Export brand pack</button><button class="ghost" data-act="cpy">Copy</button></div></div>
+<p class="small mute kit">Agent file name: <code>${esc(slug(c.name))}-brand-kit.md</code>. After every change, upload it to this client's ChatGPT project and Claude project.</p>
+<div class="dgrid"><div>
+<section class="blk"><h3>The brand</h3><dl><dt>Category</dt><dd>${sens?`<span class="flag">${esc(c.sensitive)}. A person leads every job.</span>`:'Not sensitive'}</dd><dt>Client approver</dt><dd>${esc(c.approver||'Not set')}</dd><dt>Languages</dt><dd>${esc((c.languages||[]).join(', ')||'Not set')}</dd><dt>Jobs</dt><dd>${jobs.filter(t=>t.status!=='Delivered').length} open, ${jobs.length} in total</dd></dl></section>
+<section class="blk"><h3>Tone of voice</h3><p>${esc(c.tone||'Not set')}</p></section>
+<section class="blk"><h3>Approved claims</h3><p class="small mute">Word for word. The agent may not reword these.</p>${(c.claims||[]).length?`<ol class="claims">${c.claims.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p class="mute">None yet. The agent will not write claims.</p>'}</section>
+<section class="blk"><h3>Mandatories and do-nots</h3>${ul(c.rules)}</section>
+</div><div>
+<section class="blk"><h3>Agent projects</h3>${link('Open the ChatGPT project',c.gpt)}${link('Open the Claude project',c.cla)}</section>
+<section class="blk"><h3>Brand files</h3>${files.length?`<ul class="files">${files.map(f=>`<li>${fileLink(f)}<span class="small mute">${esc(kb(f.size))}</span><button class="x" data-rmf="${esc(f.path)}">Remove</button></li>`).join('')}</ul>`:'<p class="mute">No files yet</p>'}<label class="up">Upload brand files<input type="file" id="upf" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.txt,.md,.csv,.json,.docx,.pptx"></label><p class="small mute">Up to 50 MB each. PDFs work best with the agents.</p></section>
+<section class="blk"><h3>Playbooks that fit</h3>${ul(c.playbooks)}</section>
+<section class="blk"><h3>What we've learned</h3>${L.length?`<ul class="learn">${L.slice(0,10).map(l=>`<li><p class="small mute">${esc(fmtD(l.d))}, ${esc(l.job||'')} ${esc(l.title||'')}${l.byEmail?', '+esc(l.byEmail):''}</p>${l.ok?`<p><b>Worked:</b> ${esc(l.ok)}</p>`:''}${l.chg?`<p><b>Changed:</b> ${esc(l.chg)}</p>`:''}</li>`).join('')}</ul>`:'<p class="mute">Logged when a job is delivered.</p>'}</section>
+<section class="blk"><h3>Jobs</h3>${jobs.length?`<ul class="jl">${jobs.slice(0,12).map(t=>`<li><button data-open="${esc(t.id)}">${esc(jobNo(t))} ${esc(t.title||'Untitled job')}</button><span class="small mute">${esc(t.status||'Brief')}${isIso(t.deadline)?', due '+esc(fmtD(t.deadline)):''}</span></li>`).join('')}</ul>`:'<p class="mute">No jobs yet</p>'}</section>
+</div></div>`;
+}
+
+function clientsView(){
+  const el=$('#cv');
+  if(!clients.length){el.innerHTML=live?startHtml():'';return}
+  const all=[...clients].sort(byName);
+  if(!cById(selC))selC=all[0].id;
+  el.innerHTML=`<div class="cl"><nav class="clist" aria-label="Clients">${all.map(x=>`<button data-c="${esc(x.id)}" aria-current="${x.id===selC}"><b>${esc(x.name)}</b><span class="small">${tasks.filter(t=>t.clientId===x.id&&t.status!=='Delivered').length} open</span></button>`).join('')}<button class="ghost add" data-act="addC">Add client</button></nav><div>${detail(cById(selC))}</div></div>`;
+}
+
+function render(){
+  if($('#app').hidden)return;
+  view=location.hash==='#clients'?'clients':'jobs';
+  $$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  $('#vj').hidden=view!=='jobs';$('#vc').hidden=view!=='clients';
+  figures();
+  if(view==='jobs'){$('#start').innerHTML=live&&!clients.length?startHtml():'';filters();board()}
+  else clientsView();
+}
+
+function jobForm(t,pre){
+  t=t||{};const v=k=>esc(t[k]??'');
+  return `<h2>${editing?'Edit job '+esc(jobNo(t)):'New job'}</h2>
+${pre?`<p class="small mute">Filled in from the agent's brief. Check it, then save.${t._miss?' <span class="flag">No client matched the brand kit name. Pick the client.</span>':''}</p>`:''}
+<div class="fg">
+<label class="w2">Client<select name="clientId">${[...clients].sort(byName).map(c=>`<option value="${esc(c.id)}"${c.id===t.clientId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+<label class="w2">Job title<input name="title" maxlength="90" required value="${v('title')}"></label>
+<label class="w2">What it's for<textarea name="purpose" rows="2">${v('purpose')}</textarea></label>
+<label class="w2">Key message and call to action<textarea name="message" rows="2">${v('message')}</textarea></label>
+<fieldset class="w2"><legend>Tier</legend><div class="seg">${TIERS.map(x=>`<label><input type="radio" name="tier" value="${x}"${(t.tier||'Light')===x?' checked':''}>${tierDot(x)}${x}</label>`).join('')}</div><p class="small mute">Light: adapt approved material. Middle: new content in the existing brand look. Heavy: new idea, film, launch or unclear brief. A person leads Heavy jobs.</p></fieldset>
+<label>Playbook<select name="playbook">${PB.map(x=>`<option${x===(t.playbook||'none')?' selected':''}>${x}</option>`).join('')}</select></label>
+<label>Status<select name="status">${STAT.map(x=>`<option${x===(t.status||'Brief')?' selected':''}>${x}</option>`).join('')}</select></label>
+<label>Team<select name="team">${['Creative','Accounts'].map(x=>`<option${x===(t.team||'Creative')?' selected':''}>${x}</option>`).join('')}</select></label>
+<label>Owner<input name="owner" maxlength="40" value="${v('owner')}"></label>
+<label>Deadline<input type="date" name="deadline" value="${isIso(t.deadline)?esc(t.deadline):''}"></label>
+<label>Languages<input name="languages" value="${v('languages')}"></label>
+<label class="w2">Client approver<input name="approver" value="${v('approver')}"></label>
+<label class="w2">Asset links<textarea name="links" rows="2">${v('links')}</textarea></label>
+<label class="w2">Agent's brief<textarea name="brief" rows="5">${v('brief')}</textarea></label>
+</div>
+<div class="fa">${editing?'<button type="button" class="ghost danger" data-act="delJob">Delete job</button>':''}<span class="sp"></span><button type="button" class="ghost" data-act="close">Cancel</button><button class="solid" type="submit">Save job</button></div>`;
+}
+
+function clientForm(c,first){
+  c=c||{};const v=k=>esc(c[k]??''),pbs=c.playbooks||[];
+  return `<h2>${c.id?'Edit brand kit':first?'Add your pilot client':'Add client'}</h2>
+${first?'<p class="small mute">Jobs belong to a client, so add one first.</p>':''}
+<div class="fg">
+<label class="w2">Client or brand name<input name="name" maxlength="60" required value="${v('name')}"></label>
+<label class="w2">What they sell<input name="sells" maxlength="160" value="${v('sells')}"></label>
+<label>Category<select name="sensitive">${SENS.map(x=>`<option value="${x}"${x===(c.sensitive||'None')?' selected':''}>${x==='None'?'Not sensitive':x}</option>`).join('')}</select></label>
+<label>Client approver<input name="approver" value="${v('approver')}"></label>
+<label class="w2">Languages, separated by commas<input name="languages" value="${esc((c.languages||[]).join(', '))}"></label>
+<label class="w2">Tone of voice<textarea name="tone" rows="3">${v('tone')}</textarea></label>
+<label class="w2">Approved claims, one per line, word for word<textarea name="claims" rows="4">${esc((c.claims||[]).join('\n'))}</textarea></label>
+<label class="w2">Mandatories and do-nots, one per line<textarea name="rules" rows="3">${esc((c.rules||[]).join('\n'))}</textarea></label>
+<fieldset class="w2"><legend>Playbooks that fit</legend><div class="checks">${PB.filter(x=>x!=='none').map(x=>`<label><input type="checkbox" name="pb" value="${x}"${pbs.includes(x)?' checked':''}>${x}</label>`).join('')}</div></fieldset>
+<label class="w2">ChatGPT project link<input name="gpt" inputmode="url" value="${v('gpt')}"></label>
+<label class="w2">Claude project link<input name="cla" inputmode="url" value="${v('cla')}"></label>
+</div>
+<div class="fa">${c.id?'<button type="button" class="ghost danger" data-act="delC">Delete client</button>':''}<span class="sp"></span><button type="button" class="ghost" data-act="close">Cancel</button><button class="solid" type="submit">${c.id?'Save brand kit':'Add client'}</button></div>`;
+}
+
+const pasteForm=()=>`<h2>Paste the agent's brief</h2><p class="small mute">Paste the final brief from the Native Brief Agent in ChatGPT or Claude. It starts with "### Client brand kit". The job fields fill in for you to check.</p><label>Brief<textarea name="raw" rows="12"></textarea></label><div class="fa"><span class="sp"></span><button type="button" class="ghost" data-act="close">Cancel</button><button class="solid" type="submit">Read brief</button></div>`;
+
+const learnForm=(t,c)=>`<h2>What did we learn?</h2><p class="small mute">${esc(jobNo(t))}, ${esc(t.title||'')}. This goes into ${esc(c?c.name:'the client')}'s brand pack, so the agent knows next time.</p>
+<label>What the client approved or liked<textarea name="ok" rows="3"></textarea></label>
+<label>What the client changed<textarea name="chg" rows="3"></textarea></label>
+<label>New approved claim, word for word (optional)<input name="claim"></label>
+<label class="chk"><input type="checkbox" name="appr"> The client approved this exact wording</label>
+<div class="fa"><span class="sp"></span><button type="button" class="ghost" data-act="close">Skip</button><button class="solid" type="submit">Save learning</button></div>`;
+
+const pwdForm=()=>`<h2>Change your password</h2><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8"></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8"></label><div class="fa"><span class="sp"></span><button type="button" class="ghost" data-act="close">Cancel</button><button class="solid" type="submit">Change password</button></div>`;
+
+const show=(kind,html)=>{frm.dataset.kind=kind;frm.innerHTML=html;if(!dlg.open)dlg.showModal();const f=frm.querySelector('input:not([type=radio]):not([type=checkbox]),textarea');if(f)f.focus()};
+const openJob=(t,pre)=>show('job',jobForm(t,pre));
+const openClient=(c,first)=>{editingC=c?c.id:null;show('client',clientForm(c,first))};
+const openLearn=(id,fb)=>{learnId=id;learnFb=fb||null;const t=tasks.find(x=>x.id===id)||fb;if(t)show('learn',learnForm(t,cById(t.clientId)))};
+
+function fromBrief(raw){
+  const o={},hs=[],re=/^#{2,4}\s*(.+?)\s*$/gm;let m;
+  while((m=re.exec(raw)))hs.push({k:m[1].toLowerCase().replace(/[?:*]/g,'').trim(),s:m.index,e:re.lastIndex});
+  hs.forEach((h,i)=>{o[h.k]=raw.slice(h.e,i+1<hs.length?hs[i+1].s:raw.length).trim()});
+  const kit=slug((o['client brand kit']||'').replace(/\.md\b/i,'').replace(/-?brand-?kit$/i,''));
+  const c=clients.find(x=>slug(x.name)===kit)||clients.find(x=>kit&&slug(x.name)&&(kit.includes(slug(x.name))||slug(x.name).includes(kit)));
+  const tier=TIERS.find(x=>(o.tier||'').toLowerCase().includes(x.toLowerCase()))||'Light';
+  const pb=PB.find(x=>(o.playbook||'').toLowerCase().includes(x))||'none';
+  const purpose=o['what is this for']||'';
+  const clean=s=>lines(s).map(x=>x.replace(/^[-*]\s*/,'')).filter(x=>!/^none$/i.test(x));
+  return {clientId:c?c.id:'',title:(lines(purpose)[0]||'New job').slice(0,90),purpose,message:o['key message and call to action']||'',tier,playbook:pb,status:'Brief',deadline:toIso(o.deadline),languages:clean(o.languages).join(', '),links:clean(o['asset links']).join('\n'),approver:clean(o['client approver']).join(', '),brief:String(raw).trim(),_miss:!c};
+}
+
+function pack(c){
+  const L=(c.learnings||[]).slice(-25),trim=s=>String(s||'').replace(/[.\s]+$/,''),sens=c.sensitive&&c.sensitive!=='None';
+  return [`# ${c.name} brand kit`,'',`File name: ${slug(c.name)}-brand-kit.md`,`Exported from the Native control room on ${today()}. Replace any older copy in the project with this one.`,'',
+  '## The brand',`- What they sell: ${c.sells||'Not set'}`,`- Category: ${sens?c.sensitive+'. Sensitive: hand every job to a person.':'Not sensitive'}`,`- Client approver: ${c.approver||'Not set'}`,`- Languages: ${(c.languages||[]).join(', ')||'Not set'}`,'',
+  '## Tone of voice',c.tone||'Not set','',
+  '## Approved claims (use word for word, never reword or invent)',...((c.claims||[]).length?c.claims.map((x,i)=>`${i+1}. ${x}`):['None yet. Do not write claims.']),'',
+  '## Mandatories and do-nots',...((c.rules||[]).length?c.rules.map(x=>'- '+x):['None recorded']),'',
+  '## Playbooks that fit',...((c.playbooks||[]).length?c.playbooks.map(x=>'- '+x):['None recorded']),'',
+  '## Brand files (upload these to the project beside this kit)',...((c.files||[]).length?c.files.map(f=>'- '+f.name):['None on file']),'',
+  '## Learnings from past jobs (oldest first)',...(L.length?L.map(l=>`- ${l.d}, ${l.job||'job'}${l.title?' ('+l.title+')':''}: ${l.ok?'Worked: '+trim(l.ok)+'. ':''}${l.chg?'Client changed: '+trim(l.chg)+'.':''}`.trim()):['None yet'])].join('\n')+'\n';
+}
+
+function saveJob(fd){
+  const id=editing||newId('j'),old=tasks.find(t=>t.id===id);
+  const title=String(fd.get('title')||'').trim();
+  if(!title){note('Give the job a title.',true);return false}
+  if(!fd.get('clientId')){note('Pick a client.',true);return false}
+  const body={clientId:fd.get('clientId'),title,purpose:fd.get('purpose')||'',message:fd.get('message')||'',tier:fd.get('tier')||'Light',playbook:fd.get('playbook')||'none',status:fd.get('status')||'Brief',team:fd.get('team')||'Creative',owner:String(fd.get('owner')||'').trim(),deadline:fd.get('deadline')||'',languages:fd.get('languages')||'',approver:fd.get('approver')||'',links:fd.get('links')||'',brief:fd.get('brief')||'',learned:old?!!old.learned:false,createdAt:(old&&old.createdAt)||new Date().toISOString(),createdBy:(old&&old.createdBy)||uid||'',updatedAt:new Date().toISOString()};
+  setDoc('tasks',id,body).then(ok=>{if(!ok)return;note('Job saved');if(body.status==='Delivered'&&!body.learned&&(!old||old.status!=='Delivered'))setTimeout(()=>openLearn(id,{...body,id}),400)});
+  return true;
+}
+
+function saveClient(fd){
+  const old=editingC?cById(editingC):null,name=String(fd.get('name')||'').trim();
+  if(!name){note('Give the client a name.',true);return false}
+  const f={name,sells:String(fd.get('sells')||'').trim(),sensitive:fd.get('sensitive')||'None',approver:String(fd.get('approver')||'').trim(),languages:String(fd.get('languages')||'').split(',').map(s=>s.trim()).filter(Boolean),tone:String(fd.get('tone')||'').trim(),claims:lines(fd.get('claims')),rules:lines(fd.get('rules')),playbooks:fd.getAll('pb'),gpt:https(fd.get('gpt')),cla:https(fd.get('cla')),updatedAt:new Date().toISOString()};
+  if((fd.get('gpt')&&!f.gpt)||(fd.get('cla')&&!f.cla))note('Project links must start with https://. The others were saved.',true);
+  const id=old?old.id:(slug(name)||'client')+'-'+Math.random().toString(36).slice(2,5);
+  const p=old?patchDoc('clients',id,f):setDoc('clients',id,{...f,files:[],learnings:[],createdAt:new Date().toISOString(),createdBy:uid||''});
+  p.then(ok=>{if(!ok)return;selC=id;if(!old){note('Client added. Upload brand files next.');location.hash='#clients';render()}else note('Brand kit saved. Re-export the brand pack.')});
+  return true;
+}
+
+function saveLearn(fd){
+  const t=tasks.find(x=>x.id===learnId)||learnFb;if(!t)return true;
+  const c=cById(t.clientId),ok=String(fd.get('ok')||'').trim(),chg=String(fd.get('chg')||'').trim(),cl=String(fd.get('claim')||'').trim(),ap=fd.get('appr')==='on';
+  if(cl&&!ap){note('Tick that the client approved the exact wording, or clear the claim.',true);return false}
+  if(c&&(ok||chg||cl)){
+    patchDoc('clients',c.id,cur=>{const u={learnings:[...(cur.learnings||[]),{d:today(),job:jobNo(t),title:t.title||'',ok,chg,byEmail:email}].slice(-100),updatedAt:new Date().toISOString()};if(cl&&!(cur.claims||[]).includes(cl))u.claims=[...(cur.claims||[]),cl];return u}).then(r=>r&&note('Learning saved. Re-export the brand pack so the agents pick it up.'));
+  }
+  patchDoc('tasks',t.id,{learned:true,updatedAt:new Date().toISOString()});
+  return true;
+}
+
+async function savePwd(fd){
+  const a=String(fd.get('p1')||''),b=String(fd.get('p2')||'');
+  if(a.length<8){note('Use at least 8 characters.',true);return false}
+  if(a!==b){note('The two passwords do not match.',true);return false}
+  const r=await sb.auth.updateUser({password:a});
+  if(r.error){note('Could not change the password. '+String(r.error.message||'').slice(0,120),true);return false}
+  note('Password changed.');return true;
+}
+
+async function upload(fl){
+  const c=cById(selC);if(!c)return;
+  const add=[];
+  for(const f of fl){
+    if(f.size>MAXB){note(f.name+' is over 50 MB.',true);continue}
+    const path=c.id+'/'+Date.now().toString(36)+'-'+(f.name.replace(/[^\w.\-]+/g,'_').slice(-80)||'file');
+    note('Uploading '+f.name+'…');
+    const r=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined,upsert:false});
+    if(r.error){note('Could not upload '+f.name+'. '+errText(r.error),true);continue}
+    add.push({path,name:f.name,size:f.size,type:f.type||''});
+  }
+  if(add.length)patchDoc('clients',c.id,cur=>({files:[...(cur.files||[]),...add],updatedAt:new Date().toISOString()})).then(ok=>ok&&note(add.length+(add.length>1?' files':' file')+' added. Re-export the brand pack.'));
+}
+
+function exportPack(c){
+  if(!c)return;const md=pack(c),fn=(slug(c.name)||'client')+'-brand-kit.md';
+  try{const u=URL.createObjectURL(new Blob([md],{type:'text/markdown'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);note('Saved '+fn+'. Upload it to the ChatGPT and Claude projects.')}catch(e){copy(md)}
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);note('Copied. Paste it into a file in the project.')}catch(e){note('The browser blocked copying.',true)}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!sb)return;
+  if(b.dataset.open){editing=b.dataset.open;openJob(tasks.find(t=>t.id===editing));return}
+  if(b.dataset.learn){openLearn(b.dataset.learn);return}
+  if(b.dataset.c){selC=b.dataset.c;render();return}
+  if(b.dataset.rmf){const path=b.dataset.rmf;armed(b,async()=>{const c=cById(selC);if(!c)return;await sb.storage.from(BUCKET).remove([path]).catch(()=>null);patchDoc('clients',c.id,cur=>({files:(cur.files||[]).filter(f=>f.path!==path),updatedAt:new Date().toISOString()})).then(ok=>ok&&note('File removed'))});return}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='close')dlg.close();
+  else if(a==='newJob'){editing=null;clients.length?openJob({clientId:filt.c||(view==='clients'?selC:'')}):openClient(null,true)}
+  else if(a==='paste'){clients.length?show('paste',pasteForm()):openClient(null,true)}
+  else if(a==='addC')openClient(null,!clients.length);
+  else if(a==='editC')openClient(cById(selC));
+  else if(a==='exp')exportPack(cById(selC));
+  else if(a==='cpy'){const c=cById(selC);if(c)copy(pack(c))}
+  else if(a==='pwd')show('pwd',pwdForm());
+  else if(a==='out')sb.auth.signOut();
+  else if(a==='delJob')armed(b,()=>{const id=editing;delDoc('tasks',id).then(ok=>{if(ok){dlg.close();note('Job deleted')}})});
+  else if(a==='delC'){const c=cById(editingC);if(!c)return;if(tasks.some(t=>t.clientId===c.id)){note('Move or delete this client\'s jobs first.',true);return}armed(b,()=>delDoc('clients',c.id).then(ok=>{if(ok){selC=null;dlg.close();note('Client deleted')}}))}
+});
+
+document.addEventListener('change',e=>{
+  const s=e.target;
+  if(s.dataset&&s.dataset.st){const id=s.dataset.st,v=s.value,t=tasks.find(x=>x.id===id);if(!t)return;patchDoc('tasks',id,{status:v,updatedAt:new Date().toISOString()}).then(ok=>{if(ok&&v==='Delivered'&&!t.learned)openLearn(id,{...t,status:v})})}
+  else if(s.id==='upf'&&s.files&&s.files.length){upload([...s.files])}
+  else if(s.id==='fc'){filt.c=s.value;board()}
+  else if(s.id==='ft'){filt.team=s.value;board()}
+});
+$('#fq').addEventListener('input',e=>{filt.q=e.target.value;board()});
+
+frm.addEventListener('submit',async e=>{
+  e.preventDefault();const fd=new FormData(frm),k=frm.dataset.kind;
+  if(k==='paste'){const raw=String(fd.get('raw')||'');if(!raw.trim()){note('Paste the brief first.',true);return}editing=null;openJob(fromBrief(raw),true);return}
+  const done=k==='job'?saveJob(fd):k==='client'?saveClient(fd):k==='learn'?saveLearn(fd):k==='pwd'?await savePwd(fd):true;
+  if(done)dlg.close();
+});
+window.addEventListener('hashchange',render);
+
+$('#signin').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('#gateErr'),btn=$('#goBtn');err.hidden=true;
+  const em=$('#em').value.trim(),pw=$('#pw').value;
+  if(!em||!pw){err.textContent='Enter your email and password.';err.hidden=false;return}
+  btn.disabled=true;btn.textContent='Signing in…';
+  const r=await sb.auth.signInWithPassword({email:em,password:pw}).catch(x=>({error:x}));
+  btn.disabled=false;btn.textContent='Sign in';
+  if(r.error){err.textContent=/invalid/i.test(String(r.error.message))?'That email and password do not match.':errText(r.error);err.hidden=false}
+});
+
+function signedIn(session){
+  uid=session.user.id;email=session.user.email||'';
+  $('#gate').hidden=true;$('#app').hidden=false;$('#me').textContent='Signed in as '+email;
+  if(live)render();
+  else if(!signedIn.busy){signedIn.busy=true;$('#load').hidden=false;loadAll().then(ok=>{signedIn.busy=false;if(ok)listen()})}
+}
+function signedOut(){
+  uid=null;email='';live=false;clients=[];tasks=[];clearInterval(poll);if(chan){sb.removeChannel(chan);chan=null}
+  $('#app').hidden=true;$('#gate').hidden=false;if(dlg.open)dlg.close();
+}
+
+(async()=>{
+  const cfg=window.NATIVE_CONFIG||{};
+  if(!/^https:\/\/\S+$/.test(cfg.supabaseUrl||'')||!cfg.supabaseKey){$('#setup').hidden=false;return}
+  if(/^sb_secret_/.test(cfg.supabaseKey)){$('#setup').hidden=false;$('#setup p').textContent='config.js holds a secret key. Replace it with the publishable key (sb_publishable_...) and commit. Then create a new secret key in Supabase, because this one is now public.';return}
+  if(!window.supabase||!window.supabase.createClient){$('#gate').hidden=false;$('#gateMsg').textContent='The sign-in library did not load. Check your connection and refresh.';return}
+  sb=window.supabase.createClient(cfg.supabaseUrl.replace(/\/+$/,''),cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{if(session&&session.user)signedIn(session);else signedOut()},0)});
+})();
+}
+</script>
+</body>
+</html>
