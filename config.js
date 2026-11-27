@@ -5,6 +5,6 @@
 // Never paste a key that starts with sb_secret_ here.
 
 window.NATIVE_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://zkgjnwhdueujhpzjojik.supabase.co",
+  supabaseKey: "sb_publishable_weF2h1apicMx95ZYQt6IHQ_yVlINicb"
 };
